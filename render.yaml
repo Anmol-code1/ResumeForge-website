@@ -4,15 +4,13 @@ services:
     runtime: docker
     plan: starter
     healthCheckPath: /health
-    disk:
-      name: resumeforge-data
-      mountPath: /app/data
-      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
-      - key: DATA_FILE
-        value: /app/data/resumeforge.sqlite
+      - key: DATABASE_URL
+        sync: false
+      - key: ENABLE_PAID_AI
+        value: "false"
       - key: SESSION_SECRET
         generateValue: true
       - key: RAZORPAY_KEY_ID
@@ -30,6 +28,6 @@ services:
       - key: ADMIN_PASSWORD_HASH
         sync: false
       - key: PUBLIC_URL
-        sync: false
+        value: https://resumeforge-0ce1.onrender.com
       - key: SUPPORT_EMAIL
         sync: false
