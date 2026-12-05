@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: resumeforge
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    disk:
+      name: resumeforge-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_FILE
+        value: /app/data/resumeforge.sqlite
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: PUBLIC_URL
+        sync: false
+      - key: SUPPORT_EMAIL
+        sync: false

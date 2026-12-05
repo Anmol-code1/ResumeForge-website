@@ -1,0 +1,10 @@
+.env
+orders.json
+orders.json.tmp
+node_modules/
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.tmp
+.DS_Store

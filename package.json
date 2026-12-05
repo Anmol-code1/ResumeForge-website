@@ -1,0 +1,1 @@
+{"name":"resumeforge","private":true,"type":"module","scripts":{"start":"node server.mjs","test":"node --test server.test.mjs","build":"node --check server.mjs","ci":"npm run build && npm test"},"engines":{"node":">=22"}}

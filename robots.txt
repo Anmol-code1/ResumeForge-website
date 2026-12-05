@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /health
+Disallow: /config
