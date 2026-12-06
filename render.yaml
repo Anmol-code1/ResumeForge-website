@@ -2,27 +2,19 @@ services:
   - type: web
     name: resumeforge
     runtime: docker
-    plan: starter
+    plan: free
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
         sync: false
-      - key: ENABLE_PAID_AI
+      - key: ENABLE_PAID_SERVICES
         value: "false"
+      - key: PAYMENT_QR_BASE64
+        sync: false
       - key: SESSION_SECRET
         generateValue: true
-      - key: RAZORPAY_KEY_ID
-        sync: false
-      - key: RAZORPAY_KEY_SECRET
-        sync: false
-      - key: RAZORPAY_WEBHOOK_SECRET
-        sync: false
-      - key: OPENAI_API_KEY
-        sync: false
-      - key: OPENAI_MODEL
-        value: gpt-4o-mini
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD_HASH

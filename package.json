@@ -1,1 +1,22 @@
-{"name":"resumeforge","private":true,"type":"module","scripts":{"start":"node server.mjs","test":"node --test server.test.mjs","build":"node --check server.mjs","ci":"npm run build && npm test"},"engines":{"node":">=22"},"dependencies":{"pg":"^8.23.1"},"devDependencies":{"pg-mem":"^3.0.14"}}
+{
+  "name": "resumeforge",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test server.test.mjs",
+    "build": "node --check server.mjs && node --check lib/config.mjs && node --check lib/db.mjs && node --check lib/templates.mjs && node --check lib/pdf.mjs && node --check lib/career-tools.mjs && node --check public/app.js && node --check public/admin.js && node --check public/admin-login.js",
+    "ci": "npm run build && npm test",
+    "hash:admin": "node scripts/hash-admin-password.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "pdfkit": "^0.21.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "pg-mem": "^3.0.14"
+  }
+}

@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="description" content="ResumeForge — Create ATS-friendly resumes, customize 16 professional templates, check ATS compatibility, and export clean A4 PDFs.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ResumeForge — Professional Resume Builder & Career Platform">
+  <meta property="og:description" content="Build, customize and download clean A4 resumes with free career tools and verified premium services.">
+  <link rel="canonical" href="https://resumeforge-0ce1.onrender.com/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <title>ResumeForge — Professional Resume Builder</title>
+</head>
+<body>
+  <div id="coldStartBar" class="cold-start-bar" hidden>Connecting to server (free hosting may take a few seconds on cold start)...</div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" id="brandHome"><span class="brand-mark">R</span><span>Resume<b>Forge</b></span></a>
+      <button class="mobile-toggle" id="mobileNavBtn" aria-label="Toggle navigation">Menu</button>
+      <nav class="nav-links" id="mainNav" hidden>
+        <button class="nav-btn active" data-view="builder">Resume Builder</button>
+        <button class="nav-btn" data-view="templates">Templates (16)</button>
+        <button class="nav-btn" data-view="tools">Career Tools</button>
+        <button class="nav-btn" data-view="pricing">Pricing &amp; Plans</button>
+        <button class="nav-btn" data-view="dashboard">Dashboard</button>
+      </nav>
+      <div class="header-actions" id="headerUserActions" hidden>
+        <span class="badge free" id="headerEntitlementBadge">Free Plan</span>
+        <span id="headerUserName" style="font-size:13px;font-weight:600;color:#334155"></span>
+        <button class="btn sm" id="headerLogoutBtn">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- UNAUTHENTICATED AUTH SCREEN -->
+  <main id="authView" class="auth-landing">
+    <section class="hero-card">
+      <span class="badge free">NO GOOGLE LOGIN REQUIRED • PRIVATE POSTGRESQL ACCOUNTS</span>
+      <h1>Build a clean, ATS-ready A4 resume in minutes.</h1>
+      <p>Create your free ResumeForge account to access the multi-resume studio, 6 free templates, 8 rule-based career tools, and verified A4 PDF downloads. Paid upgrades use manual UPI verification for your security.</p>
+      <div class="hero-points">
+        <div class="hero-point"><strong>16 Distinct Templates</strong>6 forever-free layouts plus 10 premium designs unlocked after verification.</div>
+        <div class="hero-point"><strong>Clean A4 PDF Only</strong>Zero website headers, pricing, or UI clutter inside your exported resume.</div>
+        <div class="hero-point"><strong>Free Career Tools</strong>Rule-based ATS check, JD keyword match, summary &amp; cover letter drafters.</div>
+        <div class="hero-point"><strong>Secure Account Storage</strong>Encrypted password hashing, persistent PostgreSQL storage &amp; JSON backup.</div>
+      </div>
+      <div style="margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.16);font-size:13px;color:#dbeafe">
+        <strong>Transparent Pricing:</strong> Free Builder (₹0) • Premium Templates (₹49) • Manual Resume Review (₹99) • Personalised Resume (₹149) • Resume + Cover Letter (₹199) • Resume + LinkedIn Kit (₹299)
+      </div>
+    </section>
+
+    <section class="auth-card" aria-label="Authentication">
+      <div class="auth-tabs">
+        <button type="button" id="tabLoginBtn" class="active">Log In</button>
+        <button type="button" id="tabRegisterBtn">Create Account</button>
+      </div>
+      <div id="authMessage" class="alert" hidden></div>
+
+      <form id="loginForm">
+        <label class="field-label">Email address
+          <input type="email" id="loginEmail" required autocomplete="email" maxlength="254" placeholder="you@example.com">
+        </label>
+        <label class="field-label">Password
+          <div class="pw-wrap">
+            <input type="password" id="loginPassword" required autocomplete="current-password" minlength="8" maxlength="200" placeholder="Enter your password">
+            <button type="button" class="pw-toggle" data-toggle="loginPassword">Show</button>
+          </div>
+        </label>
+        <button type="submit" class="btn primary" style="width:100%;margin-top:6px" id="loginSubmitBtn">Log In to ResumeForge</button>
+        <p style="font-size:12px;color:#64748b;margin:12px 0 0">Note: Self-service email password reset is unavailable because no automated email service is configured. Keep your password safe.</p>
+      </form>
+
+      <form id="registerForm" hidden>
+        <label class="field-label">Full name
+          <input type="text" id="regName" required minlength="2" maxlength="100" autocomplete="name" placeholder="Aarav Sharma">
+        </label>
+        <label class="field-label">Email address
+          <input type="email" id="regEmail" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+        </label>
+        <label class="field-label">Password (minimum 8 characters)
+          <div class="pw-wrap">
+            <input type="password" id="regPassword" required minlength="8" maxlength="200" autocomplete="new-password" placeholder="Create a strong password">
+            <button type="button" class="pw-toggle" data-toggle="regPassword">Show</button>
+          </div>
+        </label>
+        <label class="field-label">Confirm password
+          <div class="pw-wrap">
+            <input type="password" id="regConfirmPassword" required minlength="8" maxlength="200" autocomplete="new-password" placeholder="Re-enter your password">
+            <button type="button" class="pw-toggle" data-toggle="regConfirmPassword">Show</button>
+          </div>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="regAcceptPolicies" required>
+          <span>I accept the <a href="#terms" id="regTermsLink">Terms &amp; Conditions</a> and <a href="#privacy" id="regPrivacyLink">Privacy Policy</a>.</span>
+        </label>
+        <button type="submit" class="btn primary" style="width:100%;margin-top:6px" id="regSubmitBtn">Create Account</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- AUTHENTICATED WORKSPACE -->
+  <div id="appShell" class="container" hidden>
+    <!-- 1. BUILDER VIEW -->
+    <section id="view-builder">
+      <div class="card" style="padding:12px 16px">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <label style="font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px">Saved Resume:
+              <select id="activeResumeSelect" style="width:210px;margin:0"></select>
+            </label>
+            <input id="resumeTitleInput" type="text" placeholder="Resume title (e.g. SDE Intern 2026)" maxlength="120" style="width:220px;margin:0">
+            <button class="btn sm primary" id="saveResumeBtn">Save to Account</button>
+            <button class="btn sm" id="newResumeBtn">+ New</button>
+            <button class="btn sm" id="dupResumeBtn">Duplicate</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <span id="saveStatusText" style="font-size:12px;color:#0f766e;font-weight:600">Ready</span>
+            <button class="btn sm" id="sampleBtn">Load Sample</button>
+            <button class="btn sm danger-btn" id="resetResumeBtn">Reset</button>
+            <button class="btn sm" id="exportJsonBtn">Export JSON</button>
+            <button class="btn sm" id="importJsonBtn">Import JSON</button>
+            <input type="file" id="importJsonFile" accept="application/json,.json" hidden>
+          </div>
+        </div>
+      </div>
+
+      <div class="builder-layout">
+        <div>
+          <div class="editor-tabs">
+            <button type="button" class="active" data-edtab="content">Resume Content</button>
+            <button type="button" data-edtab="design">Design &amp; Layout</button>
+          </div>
+
+          <div id="editorContentPane">
+            <div class="card">
+              <div class="card-head"><h2>Personal &amp; Contact Details</h2></div>
+              <div class="grid-2" id="personalFieldsGrid"></div>
+              <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+                <label class="btn sm" style="margin:0">Upload Profile Photo (PNG/JPEG, max 450KB)
+                  <input type="file" id="photoUploadInput" accept="image/png,image/jpeg" hidden>
+                </label>
+                <button type="button" class="btn sm danger-btn" id="removePhotoBtn" hidden>Remove Photo</button>
+                <span id="photoStatus" style="font-size:12px;color:var(--muted)">No photo uploaded</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h2>Summary &amp; Career Objective</h2></div>
+              <label class="field-label">Professional Summary
+                <div class="format-bar"><button type="button" data-fmt="summary" data-wrap="**">Bold</button><button type="button" data-fmt="summary" data-wrap="*">Italic</button><button type="button" data-fmt="summary" data-bullet="1">• Bullet</button><button type="button" id="draftSummaryBtn">Draft from My Details</button></div>
+                <textarea data-rfield="summary" maxlength="5000" placeholder="Concise summary of your background and core strengths"></textarea>
+              </label>
+              <label class="field-label">Career Objective (ideal for students &amp; freshers)
+                <div class="format-bar"><button type="button" data-fmt="objective" data-wrap="**">Bold</button><button type="button" data-fmt="objective" data-wrap="*">Italic</button><button type="button" id="draftObjectiveBtn">Draft Objective</button></div>
+                <textarea data-rfield="objective" maxlength="5000" placeholder="Target role and how your skills add value"></textarea>
+              </label>
+            </div>
+
+            <div id="dynamicEntriesContainer"></div>
+
+            <div class="card">
+              <div class="card-head"><h2>Skills, Certifications &amp; Languages</h2></div>
+              <label class="field-label">Technical Skills (comma or newline separated)
+                <textarea data-rfield="skills" maxlength="5000" placeholder="Java, Python, SQL, React, Git"></textarea>
+              </label>
+              <label class="field-label">Soft Skills
+                <input data-rfield="softSkills" maxlength="3000" placeholder="Communication, Problem Solving, Team Collaboration">
+              </label>
+              <label class="field-label">Certifications
+                <textarea data-rfield="certifications" maxlength="5000" placeholder="AWS Cloud Practitioner (2025)"></textarea>
+              </label>
+              <label class="field-label">Achievements &amp; Awards
+                <textarea data-rfield="achievements" maxlength="5000" placeholder="Winner, College Hackathon 2025"></textarea>
+              </label>
+              <div class="grid-2">
+                <label class="field-label">Languages
+                  <input data-rfield="languages" maxlength="1000" placeholder="English, Hindi">
+                </label>
+                <label class="field-label">Interests
+                  <input data-rfield="interests" maxlength="1000" placeholder="Open Source, Chess">
+                </label>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>Custom Sections</h2>
+                <button type="button" class="btn sm" id="addCustomSecBtn">+ Add Custom Section</button>
+              </div>
+              <div id="customSectionsList"></div>
+            </div>
+          </div>
+
+          <div id="editorDesignPane" hidden>
+            <div class="card">
+              <div class="card-head">
+                <h2>Typography, Colors &amp; A4 Spacing</h2>
+                <button type="button" class="btn sm" id="resetDesignBtn">Reset Design</button>
+              </div>
+              <div class="grid-2">
+                <label class="field-label">Font Family
+                  <select id="dFontFamily">
+                    <option value="sans">Modern Sans (Arial / Helvetica)</option>
+                    <option value="serif">Classic Serif (Times / Georgia)</option>
+                    <option value="editorial">Editorial Serif</option>
+                    <option value="mono">Technical Monospace</option>
+                  </select>
+                </label>
+                <label class="field-label">Date Format
+                  <select id="dDateFormat">
+                    <option value="original">As Typed</option>
+                    <option value="short">Month Year (e.g. Jan 2025)</option>
+                    <option value="iso">ISO (YYYY-MM)</option>
+                  </select>
+                </label>
+                <label class="field-label">Body Font Size (<span id="dFontSizeVal">10.5</span> pt)
+                  <input type="range" id="dFontSize" min="8.5" max="13.5" step="0.5">
+                </label>
+                <label class="field-label">Heading Size (<span id="dHeadingSizeVal">12.5</span> pt)
+                  <input type="range" id="dHeadingSize" min="10" max="18" step="0.5">
+                </label>
+                <label class="field-label">Text Color
+                  <input type="color" id="dTextColor" style="height:40px;padding:3px">
+                </label>
+                <label class="field-label">Accent Color
+                  <input type="color" id="dAccentColor" style="height:40px;padding:3px">
+                </label>
+                <label class="field-label">Line Spacing (<span id="dLineSpacingVal">1.4</span>)
+                  <input type="range" id="dLineSpacing" min="1.15" max="1.8" step="0.05">
+                </label>
+                <label class="field-label">Section Spacing (<span id="dSectionSpacingVal">14</span> px)
+                  <input type="range" id="dSectionSpacing" min="6" max="26" step="1">
+                </label>
+                <label class="field-label wide">A4 Page Margins (<span id="dPageMarginVal">14</span> mm)
+                  <input type="range" id="dPageMargin" min="8" max="24" step="1">
+                </label>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h2>Section Order &amp; Visibility</h2></div>
+              <p style="font-size:12px;color:var(--muted);margin-top:0">Reorder sections or hide sections you do not want in the preview or PDF.</p>
+              <div id="sectionOrderList"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE A4 PREVIEW -->
+        <div class="preview-col">
+          <div class="preview-toolbar">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+              <label style="font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px">Template
+                <select id="previewTemplateSelect" style="width:210px;margin:0"></select>
+              </label>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn" id="printOnlyBtn">Print Preview</button>
+              <button type="button" class="btn primary" id="downloadPdfBtn">Download A4 PDF</button>
+            </div>
+          </div>
+
+          <div class="preview-viewport">
+            <div class="paper-wrap">
+              <article id="paper" class="paper tpl-classic" aria-label="Live A4 Resume Preview"></article>
+              <div id="premiumLockOverlay" class="premium-lock-overlay" hidden>
+                <div class="premium-lock-box">
+                  <span class="badge premium">PREMIUM TEMPLATE LOCKED</span>
+                  <h3 style="margin:10px 0 6px" id="lockedTplTitle">Premium Template</h3>
+                  <p style="font-size:13px;color:var(--muted);margin:0 0 14px">This template is protected until your payment is manually verified and approved by the administrator. Your entered resume details stay safely preserved.</p>
+                  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+                    <button type="button" class="btn primary" id="unlockFromOverlayBtn">Unlock with Premium (₹49)</button>
+                    <button type="button" class="btn" id="switchFreeOverlayBtn">Switch to ATS Classic (Free)</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p style="text-align:center;font-size:12px;color:var(--muted);margin:8px 0 0">A4 layout (210mm × 297mm). Downloads contain ONLY your resume with selectable text.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TEMPLATE GALLERY VIEW -->
+    <section id="view-templates" hidden>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Resume Template Gallery (16 Distinct Layouts)</h2>
+            <p style="margin:4px 0 0;font-size:13px;color:var(--muted)">All 6 free templates stay forever free. 10 premium templates unlock after administrator payment verification.</p>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-top:12px">
+          <input type="search" id="tplSearchInput" placeholder="Search templates (e.g. student, developer, executive)...">
+          <select id="tplCategorySelect"><option value="">All Categories</option></select>
+          <select id="tplTierSelect">
+            <option value="">All Tiers (Free &amp; Premium)</option>
+            <option value="free">Free Templates Only</option>
+            <option value="premium">Premium Templates Only</option>
+          </select>
+        </div>
+      </div>
+      <div id="templateGalleryGrid" class="grid-3"></div>
+    </section>
+
+    <!-- 3. CAREER TOOLS VIEW -->
+    <section id="view-tools" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2>Free Rule-Based Career Tools</h2>
+          <span class="badge free">100% Free • No External Paid AI</span>
+        </div>
+        <p style="margin:0;font-size:13px;color:var(--muted)">These tools analyze the resume currently open in your builder using transparent deterministic rules. Rule-based ATS results are estimates only—not official employer ATS scores—and are separate from our manually delivered human review packages.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>1. Rule-Based ATS Compatibility Checker</h3><button class="btn sm primary" id="runAtsBtn">Run ATS Check</button></div>
+          <div id="atsOutput" style="font-size:13px;color:var(--muted)">Click Run ATS Check to inspect structure, contact completeness, action verbs, and word count.</div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>2. Resume Completeness Checker</h3><button class="btn sm primary" id="runCompleteBtn">Check Completeness</button></div>
+          <div id="completeOutput" style="font-size:13px;color:var(--muted)">Evaluate section-by-section readiness before exporting.</div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>3. Job Description Keyword Comparison</h3><button class="btn sm primary" id="runKeywordsBtn">Compare Keywords</button></div>
+          <textarea id="jdInput" placeholder="Paste the job description here to compare required keywords against your resume..."></textarea>
+          <div id="keywordsOutput" style="font-size:13px;margin-top:8px;color:var(--muted)"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>4. Summary &amp; Career Objective Generators</h3></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <button class="btn sm primary" id="toolSummaryBtn">Generate Summary</button>
+            <button class="btn sm" id="toolObjectiveBtn">Generate Career Objective</button>
+          </div>
+          <input id="toolTargetCompany" placeholder="Optional target company for objective">
+          <div id="summaryToolOutput" style="font-size:13px;margin-top:8px;white-space:pre-wrap"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>5. Basic Cover Letter Generator</h3><button class="btn sm primary" id="toolCoverBtn">Draft Cover Letter</button></div>
+          <div class="grid-2">
+            <input id="clCompany" placeholder="Company name">
+            <input id="clRole" placeholder="Target role (optional)">
+          </div>
+          <input id="clManager" placeholder="Hiring manager name (optional)" style="margin-top:8px">
+          <textarea id="clOutput" readonly style="margin-top:8px;min-height:140px" placeholder="Generated cover letter appears here..."></textarea>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>6. LinkedIn Headline Generator &amp; Tips</h3><button class="btn sm primary" id="toolHeadlineBtn">Generate Headlines</button></div>
+          <div id="headlineOutput" style="font-size:13px;margin-bottom:12px"></div>
+          <h4 style="margin:8px 0 6px;font-size:14px">Resume Writing Tips</h4>
+          <ul id="writingTipsList" style="padding-left:18px;font-size:13px;color:var(--muted);margin:0"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PRICING & MANUAL UPI CHECKOUT VIEW -->
+    <section id="view-pricing" hidden>
+      <div id="paidPausedAlert" class="alert warn" hidden>
+        <strong>Paid Checkout Currently Paused:</strong> Paid upgrades and UPI payment submissions are disabled until the administrator completes final QR &amp; policy launch approval. Free resume building, free templates, free career tools, and free A4 PDF downloads remain fully active.
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Transparent Pricing &amp; Services</h2>
+            <p style="margin:4px 0 0;font-size:13px;color:var(--muted)">One-time packages in INR. Prices are enforced on the server. Digital unlocks activate only after manual administrator verification; personalised services (₹99–₹299) involve manual review and delivery by the administrator.</p>
+          </div>
+        </div>
+      </div>
+      <div id="pricingGrid" class="pricing-grid"></div>
+
+      <div id="checkoutPanel" class="card" style="margin-top:20px" hidden>
+        <div class="card-head">
+          <h2>Manual UPI Checkout — Order <span id="coOrderCode"></span></h2>
+          <button type="button" class="btn sm" id="coCloseBtn">Close</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <p style="margin:0 0 8px"><strong>Customer:</strong> <span id="coCustomerName"></span></p>
+            <p style="margin:0 0 8px"><strong>Selected Package:</strong> <span id="coPackageName"></span></p>
+            <p style="margin:0 0 12px"><strong>Exact Payable Amount:</strong> <span style="font-size:20px;font-weight:800;color:var(--brand)">₹<span id="coAmount"></span></span></p>
+            <div class="alert info">
+              <strong>Payment Instructions:</strong>
+              <ol style="margin:6px 0 0;padding-left:18px;font-size:13px">
+                <li>Scan the UPI QR code (or download it to open in GPay / PhonePe / Paytm / BHIM).</li>
+                <li>Pay the exact amount shown above (₹<span id="coAmountStep"></span>).</li>
+                <li>Copy your 12-digit UPI UTR / Transaction Reference Number.</li>
+                <li>Enter the UTR below and click <strong>Submit Payment for Verification</strong>.</li>
+              </ol>
+            </div>
+            <form id="utrSubmitForm">
+              <label class="field-label">UTR / UPI Transaction Reference Number *
+                <input id="coUtrInput" required minlength="8" maxlength="35" placeholder="e.g. 412345678901">
+              </label>
+              <label class="field-label">Optional Payer Note
+                <input id="coPayerNote" maxlength="250" placeholder="UPI app used or time of payment">
+              </label>
+              <button type="submit" class="btn primary" style="width:100%">Submit Payment for Verification</button>
+            </form>
+            <div id="coSubmitResult" class="alert" hidden></div>
+          </div>
+          <div class="qr-box">
+            <img id="coQrImg" alt="ResumeForge UPI Payment QR Code">
+            <div style="margin-top:12px">
+              <a id="coQrDownloadLink" class="btn" download="resumeforge-upi-qr.jpeg">Download QR Code</a>
+            </div>
+            <p style="font-size:12px;color:var(--muted);margin:10px 0 0">Payee details shown in your UPI app must match before confirming payment. UTR submission starts manual verification—features unlock only after administrator approval.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CUSTOMER DASHBOARD VIEW -->
+    <section id="view-dashboard" hidden>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-head"><h3>Account Profile</h3></div>
+          <p style="margin:4px 0"><strong>Name:</strong> <span id="dashName"></span></p>
+          <p style="margin:4px 0"><strong>Email:</strong> <span id="dashEmail"></span> <span class="badge status-cancelled" title="No email verification service configured">Unverified</span></p>
+          <p style="margin:4px 0"><strong>Premium Templates:</strong> <span id="dashPremiumStatus"></span></p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+            <button type="button" class="btn sm" id="dashLogoutBtn">Log out</button>
+            <button type="button" class="btn sm danger-btn" id="dashDeleteAccBtn">Delete Account</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Saved Resumes</h3><button type="button" class="btn sm primary" id="dashCreateResumeBtn">+ Create Resume</button></div>
+          <div id="dashResumesList" style="font-size:13px"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Support &amp; Help</h3></div>
+          <p style="font-size:13px;color:var(--muted);margin:0 0 10px" id="dashSupportInfo">Support information loads from server configuration.</p>
+          <button type="button" class="btn sm" id="dashRefreshAllBtn">Refresh Payment Status</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Orders &amp; Payment History</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Order ID</th><th>Package</th><th>Amount</th><th>UTR / Reference</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="dashOrdersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Personalised Service Requests &amp; Deliveries</h3></div>
+        <div id="dashServicesList" style="font-size:13px;color:var(--muted)">No manual service requests yet.</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- PUBLIC FOOTER & LEGAL DIALOGS -->
+  <footer class="site-footer">
+    <div class="footer-links">
+      <button class="btn sm" data-policy="privacy">Privacy Policy</button>
+      <button class="btn sm" data-policy="terms">Terms &amp; Conditions</button>
+      <button class="btn sm" data-policy="refund">Refund Policy</button>
+      <button class="btn sm" data-policy="cancellation">Cancellation Policy</button>
+      <button class="btn sm" data-policy="payment">Manual Payment Verification Policy</button>
+      <button class="btn sm" data-policy="delivery">Service Delivery Policy</button>
+      <button class="btn sm" data-policy="support">Contact Us &amp; Support</button>
+    </div>
+    <p style="margin:6px 0 0">ResumeForge • Secure PostgreSQL resume platform. Rule-based career tools provide estimates only. Paid features unlock strictly upon manual administrator payment confirmation.</p>
+  </footer>
+
+  <dialog id="policyDialog">
+    <h2 id="policyTitle" style="margin-top:0">Policy</h2>
+    <div id="policyBody" style="font-size:14px;color:#334155;line-height:1.6;max-height:60vh;overflow-y:auto"></div>
+    <div style="margin-top:16px;text-align:right"><button type="button" class="btn primary" id="closePolicyBtn">Close</button></div>
+  </dialog>
+
+  <dialog id="templatePreviewDialog" style="max-width:780px">
+    <div class="card-head"><h2 id="tplModalTitle" style="margin:0">Template Preview</h2><button type="button" class="btn sm" id="closeTplModalBtn">Close</button></div>
+    <p id="tplModalDesc" style="font-size:13px;color:var(--muted)"></p>
+    <div id="tplModalBody" style="max-height:65vh;overflow-y:auto;border:1px solid var(--line);padding:12px;border-radius:10px;background:#f8fafc"></div>
+    <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px">
+      <button type="button" class="btn primary" id="tplModalUseBtn">Use This Template</button>
+    </div>
+  </dialog>
+
+  <dialog id="deleteAccountDialog">
+    <h2 style="margin-top:0;color:var(--danger)">Delete Account Permanently</h2>
+    <p style="font-size:13px;color:var(--muted)">This deletes your user profile, sessions, saved resumes, and future premium access. Past payment audit records are anonymized and retained for legal compliance. Pending verification orders must complete before deletion.</p>
+    <label class="field-label">Confirm your password
+      <input type="password" id="delAccPassword" maxlength="200">
+    </label>
+    <div id="delAccErr" class="alert error" hidden></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+      <button type="button" class="btn" id="cancelDelAccBtn">Cancel</button>
+      <button type="button" class="btn danger-btn" id="confirmDelAccBtn">Permanently Delete</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <div id="printRoot" aria-hidden="true"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

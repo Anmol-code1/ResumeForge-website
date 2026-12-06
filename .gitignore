@@ -1,4 +1,7 @@
 .env
+.env.*
+!.env.example
+money/
 orders.json
 orders.json.tmp
 node_modules/
