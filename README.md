@@ -1,6 +1,6 @@
 # ResumeForge
 
-ResumeForge is a mobile-responsive resume builder with live preview, three free templates, PDF export, JSON backup/restore, optional accounts, SQLite persistence, Razorpay purchases and OpenAI summary assistance.
+ResumeForge is a mobile-responsive resume builder with live preview, three free templates, PDF export, JSON backup/restore, optional accounts, Neon PostgreSQL persistence, Razorpay purchases and OpenAI summary assistance.
 
 ## Free features
 
@@ -20,7 +20,7 @@ The optional AI summary package costs INR 49 and provides 10 successful server-c
 - Node.js 22 or newer
 - Razorpay test/live account
 - OpenAI API account
-- A persistent volume when deploying to a hosted service
+- A Neon PostgreSQL database and `DATABASE_URL`
 
 Do not commit `.env`, SQLite files, API keys or payment secrets.
 
@@ -64,13 +64,13 @@ The backend test uses a mock payment and AI provider and never calls Razorpay or
 1. Push the project to GitHub.
 2. Create a new Render Web Service from the repository.
 3. Choose Docker.
-4. Add a 1 GB persistent disk mounted at `/app/data`.
-5. Set `DATA_FILE=/app/data/resumeforge.sqlite`.
-6. Configure all secrets from `render.yaml` in Render's environment settings.
-7. Set `PUBLIC_URL` to the final HTTPS URL.
+4. Configure `DATABASE_URL` with the Neon connection string.
+5. Configure all secrets from `render.yaml` in Render's environment settings.
+6. Set `PUBLIC_URL=https://resumeforge-0ce1.onrender.com`.
+7. Set `SUPPORT_EMAIL` to a real monitored support inbox.
 8. Deploy and verify `/health`.
 
-The included configuration allows one application service and one persistent volume for the simplest deployment.
+The included configuration uses one stateless Render web service and Neon PostgreSQL, with no persistent disk.
 
 ## Razorpay setup
 
@@ -101,8 +101,8 @@ docker run --rm -p 8080:8080 `
 
 ## Production notes
 
-- SQLite is suitable for a single application instance with a persistent mounted volume.
-- For horizontal scaling, migrate purchase, user and resume records to PostgreSQL or MongoDB.
+- PostgreSQL is used for users, sessions, resumes and purchases.
+- Neon PostgreSQL is recommended for the Render free tier.
 - Configure real DNS and HTTPS through the hosting provider.
 - Test live payment, refunds and webhook delivery before launching.
 - Do not expose support or recovery codes in public logs.

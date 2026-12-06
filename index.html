@@ -9,7 +9,7 @@
   <meta property="og:title" content="ResumeForge - Professional Resume Builder">
   <meta property="og:description" content="Create, customize and download a professional resume for free.">
   <meta name="twitter:card" content="summary">
-  <link rel="canonical" href="/">
+  <link rel="canonical" href="https://resumeforge-0ce1.onrender.com/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title>ResumeForge - Professional Resume Builder</title>
   <style>
@@ -110,7 +110,7 @@
     <p class="status" id="accountStatus"></p>
     <button id="closeAccount">Close</button>
   </dialog>
-  <dialog id="supportDialog"><h2>Customer support</h2><p>For purchase or technical help, configure SUPPORT_EMAIL before launch and use that inbox for customer requests. Include the private purchase recovery code only through a secure support channel.</p><button id="closeSupport">Close</button></dialog>
+  <dialog id="supportDialog"><h2>Customer support</h2><p id="supportText">Support email is not configured yet. Please check back after launch configuration is complete.</p><button id="closeSupport">Close</button></dialog>
   <dialog id="termsDialog"><h2>Terms & conditions</h2><p>ResumeForge provides resume-writing tools. Users remain responsible for verifying all resume content and for complying with employer, educational and privacy requirements. No employment outcome or ATS acceptance is guaranteed. AI-generated text must be reviewed.</p><button id="closeTerms">Close</button></dialog>
   <dialog id="refundDialog"><h2>Refund policy</h2><p>Refund requests should be sent to the configured support email before the AI package is exhausted. A purchase is eligible for an active refund review when no successful AI request has used the allowance, subject to Razorpay and applicable Indian law. Refund status does not guarantee account recovery access.</p><button id="closeRefund">Close</button></dialog>
   <div class="toast" id="toast" role="status"></div>
@@ -169,7 +169,13 @@
   $('buy').onclick=()=>action(async()=>{if(!confirm('Purchase 10 AI requests for ₹49? Resume templates remain free.'))return;const d=await post('/order',{});tokenSave(d.token);payStatus('Keep this private recovery code safe: '+token);location.href=d.url});
   $('verify').onclick=()=>action(async()=>{const t=prompt('Enter private purchase recovery code',token);if(!t)return;const d=await post('/recover',{token:t});if(d.paid)tokenSave(t);payStatus(d.paid?`Verified · ${d.remaining} AI requests remaining.`:'Payment not verified.')});
   $('ai').onclick=()=>action(async()=>{const input=[state.role,state.skills,state.education.map(x=>x[0]).join(', '),state.projects.map(x=>x[0]).join(', ')].filter(Boolean).join('\n').slice(0,2500);if(!input)throw Error('Add a role, skills or education first.');if(!confirm('Send this approved text to the AI provider?\n\n'+input))return;const d=await post('/ai',{token,input});state.summary=d.summary;rebuild();save();payStatus('AI summary added · review accuracy before exporting.')});
-  if(location.protocol!=='file:')fetch('/config').then(r=>r.json()).then(d=>{$('paid').hidden=!d.paidAI}).catch(()=>{});
+  if(location.protocol!=='file:')fetch('/config').then(r=>r.json()).then(d=>{
+    $('paid').hidden=!d.paidAI;
+    if(d.supportEmail){
+      const email=$('supportText');email.replaceChildren(document.createTextNode('For purchase or technical help, email '));
+      const link=document.createElement('a');link.href='mailto:'+d.supportEmail;link.textContent=d.supportEmail;email.append(link,document.createTextNode('.'));
+    }
+  }).catch(()=>{});
   rebuild();
   </script>
 </body>

@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /health
 Disallow: /config
+Sitemap: https://resumeforge-0ce1.onrender.com/sitemap.xml
