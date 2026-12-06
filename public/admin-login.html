@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <title>ResumeForge — Administrator Login</title>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/"><span class="brand-mark">R</span><span>Resume<b>Forge</b> Admin</span></a>
+      <a class="btn sm" href="/">Back to Website</a>
+    </div>
+  </header>
+
+  <main style="max-width:440px;margin:48px auto;padding:0 18px">
+    <section class="auth-card">
+      <span class="badge premium">RESTRICTED ADMINISTRATOR ACCESS</span>
+      <h1 style="font-size:22px;margin:10px 0 6px">Administrator Sign In</h1>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 16px">Sign in with your configured server administrator email and password. Normal customer accounts cannot access this portal.</p>
+      <div id="adminLoginMsg" class="alert error" hidden></div>
+      <form id="adminLoginForm">
+        <label class="field-label">Administrator Email
+          <input type="email" id="adminEmail" required autocomplete="username" maxlength="254">
+        </label>
+        <label class="field-label">Administrator Password
+          <div class="pw-wrap">
+            <input type="password" id="adminPassword" required autocomplete="current-password" maxlength="200">
+            <button type="button" class="pw-toggle" id="toggleAdminPw">Show</button>
+          </div>
+        </label>
+        <button type="submit" class="btn primary" style="width:100%;margin-top:8px" id="adminLoginBtn">Sign In to Admin Dashboard</button>
+      </form>
+    </section>
+  </main>
+
+  <script type="module" src="/admin/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <title>ResumeForge — Administrator Dashboard</title>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/admin"><span class="brand-mark">A</span><span>Resume<b>Forge</b> Admin</span></a>
+      <div class="header-actions">
+        <span id="adminEmailLabel" style="font-size:13px;font-weight:600;color:#334155"></span>
+        <button type="button" class="btn sm" id="adminReauthBtn">Re-verify Password</button>
+        <button type="button" class="btn sm" id="adminRefreshBtn">Refresh</button>
+        <button type="button" class="btn sm danger-btn" id="adminLogoutBtn">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="adminMain" hidden>
+    <div id="adminHealthNotice" class="alert info" hidden></div>
+
+    <!-- STATS GRID -->
+    <section class="grid-4" id="adminStatsGrid"></section>
+
+    <div class="grid-2" style="margin-top:14px">
+      <section class="card">
+        <div class="card-head"><h2>Package-Wise Verified Sales</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Package</th><th>Approved Orders</th><th>Verified Revenue (INR)</th></tr></thead>
+            <tbody id="packageSalesBody"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Payment Verification Rules</h2></div>
+        <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--muted)">
+          <li>Never approve a payment based only on a customer's UTR submission.</li>
+          <li>Independently check your bank statement or UPI merchant/app before clicking Approve.</li>
+          <li>Each approved UTR is locked permanently in PostgreSQL to prevent reuse.</li>
+          <li>Approving an order atomically creates premium entitlements or service requests.</li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- ORDERS & PAYMENT VERIFICATION -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Payment Orders &amp; Manual Verification Queue</h2>
+        <a class="btn sm primary" href="/api/admin/orders/export-csv">Export Revenue CSV</a>
+      </div>
+      <div class="grid-4" style="margin-bottom:12px">
+        <input type="search" id="ordSearch" placeholder="Search customer, email, Order ID, UTR...">
+        <select id="ordStatusFilter">
+          <option value="">All Statuses</option>
+          <option value="Pending Verification">Pending Verification</option>
+          <option value="Approved">Approved</option>
+          <option value="Rejected">Rejected</option>
+          <option value="Awaiting Payment">Awaiting Payment</option>
+          <option value="Refunded">Refunded</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+        <input type="date" id="ordFromDate" title="From Date">
+        <input type="date" id="ordToDate" title="To Date">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Package &amp; Amount</th>
+              <th>UTR / Submitted</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminOrdersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PERSONALISED SERVICE FULFILMENT -->
+    <section class="card">
+      <div class="card-head"><h2>Personalised Service Requests &amp; Private Delivery</h2></div>
+      <div id="adminServicesList"></div>
+    </section>
+
+    <!-- AUDIT LOGS -->
+    <section class="card">
+      <div class="card-head"><h2>Administrator Audit Logs</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th><th>IP</th></tr></thead>
+          <tbody id="adminAuditBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- BANK VERIFICATION CHECKLIST MODAL -->
+  <dialog id="approveModal">
+    <h2 style="margin-top:0">Confirm Independent Bank Verification</h2>
+    <p id="approveOrderSummary" style="font-size:13px;color:var(--muted)"></p>
+    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px;margin:10px 0">
+      <label class="check-row"><input type="checkbox" class="bank-chk" id="chkAmount"><span>I checked my bank/UPI app and confirmed the <strong>actual received amount</strong> matches the exact order amount.</span></label>
+      <label class="check-row"><input type="checkbox" class="bank-chk" id="chkUtr"><span>I verified the <strong>transaction reference / UTR</strong> matches my bank/UPI app record.</span></label>
+      <label class="check-row"><input type="checkbox" class="bank-chk" id="chkRecipient"><span>I verified the <strong>recipient details</strong> match my intended UPI account.</span></label>
+      <label class="check-row"><input type="checkbox" class="bank-chk" id="chkSuccess"><span>I verified the transaction status is <strong>Successful / Credited</strong> (not pending/failed).</span></label>
+      <label class="check-row"><input type="checkbox" class="bank-chk" id="chkUnused"><span>I confirmed this transaction has <strong>not already been used</strong> for another order.</span></label>
+    </div>
+    <div id="approveErr" class="alert error" hidden></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+      <button type="button" class="btn" id="cancelApproveBtn">Cancel</button>
+      <button type="button" class="btn primary" id="confirmApproveBtn">Confirm &amp; Unlock Package</button>
+    </div>
+  </dialog>
+
+  <!-- REAUTH MODAL -->
+  <dialog id="reauthModal">
+    <h2 style="margin-top:0">Administrator Re-authentication</h2>
+    <p style="font-size:13px;color:var(--muted)">Re-enter your administrator password before approving or refunding payments.</p>
+    <label class="field-label">Administrator Password
+      <input type="password" id="reauthPassword" maxlength="200">
+    </label>
+    <div id="reauthErr" class="alert error" hidden></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+      <button type="button" class="btn" id="cancelReauthBtn">Cancel</button>
+      <button type="button" class="btn primary" id="confirmReauthBtn">Verify Password</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script type="module" src="/admin.js"></script>
+</body>
+</html>

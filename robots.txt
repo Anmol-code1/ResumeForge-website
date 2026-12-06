@@ -1,5 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin/login
+Disallow: /api/
 Disallow: /health
 Disallow: /config
+
 Sitemap: https://resumeforge-0ce1.onrender.com/sitemap.xml
