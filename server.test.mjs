@@ -10,6 +10,8 @@ function makeScryptHash(pw) {
   return `scrypt$${salt}$${scryptSync(pw, salt, 64).toString('hex')}`;
 }
 
+const TEST_QR_PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9ZQmcAAAAASUVORK5CYII=';
+
 async function req(base, path, { method = 'GET', body, cookie = '', csrf = '' } = {}) {
   const headers = {};
   if (cookie) headers.Cookie = cookie;
@@ -77,6 +79,7 @@ test('Full end-to-end PostgreSQL integration, security, manual UPI payments, adm
       PORT: String(port),
       TEST_DATABASE_MEMORY: '1',
       ENABLE_PAID_SERVICES: 'true',
+      PAYMENT_QR_BASE64: TEST_QR_PNG_BASE64,
       ADMIN_EMAIL: adminEmail,
       ADMIN_PASSWORD_HASH: makeScryptHash(adminPw),
       SESSION_SECRET: 'test-session-secret-0123456789abcdef0123456789abcdef',
@@ -104,7 +107,7 @@ test('Full end-to-end PostgreSQL integration, security, manual UPI payments, adm
     assert.equal(cfg.data.googleLogin, false);
     assert.equal(cfg.data.templates.length, 16);
     assert.equal(cfg.data.packages.length, 6);
-    assert.equal(typeof cfg.data.qrConfigured, 'boolean');
+    assert.equal(cfg.data.qrConfigured, true);
 
     // 2. Unauthenticated protection
     assert.equal((await req(base, '/api/me')).status, 401);
@@ -241,13 +244,8 @@ test('Full end-to-end PostgreSQL integration, security, manual UPI payments, adm
 
     // 7. QR visibility for authenticated customer
     const qrRes = await req(base, '/api/payment/qr', { cookie: cookieA });
-    if (cfg.data.qrConfigured) {
-      assert.equal(qrRes.status, 200);
-      assert.match(qrRes.headers.get('content-type') || '', /^image\/(jpeg|png)$/);
-    } else {
-      assert.equal(qrRes.status, 404);
-      assert.equal(qrRes.data.error, 'Payment QR image is not configured.');
-    }
+    assert.equal(qrRes.status, 200);
+    assert.equal(qrRes.headers.get('content-type'), 'image/png');
 
     // 8. Manual UPI Order & UTR Submission (server price enforced!)
     const ord1 = await req(base, '/api/orders', {
