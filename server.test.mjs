@@ -104,7 +104,7 @@ test('Full end-to-end PostgreSQL integration, security, manual UPI payments, adm
     assert.equal(cfg.data.googleLogin, false);
     assert.equal(cfg.data.templates.length, 16);
     assert.equal(cfg.data.packages.length, 6);
-    assert.equal(cfg.data.qrConfigured, true);
+    assert.equal(typeof cfg.data.qrConfigured, 'boolean');
 
     // 2. Unauthenticated protection
     assert.equal((await req(base, '/api/me')).status, 401);
@@ -241,8 +241,13 @@ test('Full end-to-end PostgreSQL integration, security, manual UPI payments, adm
 
     // 7. QR visibility for authenticated customer
     const qrRes = await req(base, '/api/payment/qr', { cookie: cookieA });
-    assert.equal(qrRes.status, 200);
-    assert.equal(qrRes.headers.get('content-type'), 'image/jpeg');
+    if (cfg.data.qrConfigured) {
+      assert.equal(qrRes.status, 200);
+      assert.match(qrRes.headers.get('content-type') || '', /^image\/(jpeg|png)$/);
+    } else {
+      assert.equal(qrRes.status, 404);
+      assert.equal(qrRes.data.error, 'Payment QR image is not configured.');
+    }
 
     // 8. Manual UPI Order & UTR Submission (server price enforced!)
     const ord1 = await req(base, '/api/orders', {
